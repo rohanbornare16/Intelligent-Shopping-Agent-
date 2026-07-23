@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Intelligent Shopping Agent</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, "Segoe UI", system-ui, sans-serif;
+      background: #f7f8fa;
+      color: #1f2328;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header */
+    header {
+      background: #ffffff;
+      border-bottom: 1px solid #e5e7eb;
+      padding: 0 28px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .logo { display: flex; align-items: center; gap: 10px; }
+    .logo-text { font-size: 20px; font-weight: 700; color: #1f2328; letter-spacing: -0.3px; }
+    .logo-text span { color: #7c5cd8; }
+    .header-badge {
+      font-size: 12px; color: #57606a; background: #f7f8fa;
+      border: 1px solid #e5e7eb; border-radius: 20px; padding: 4px 14px; font-weight: 500;
+    }
+
+    /* Hero */
+    .hero {
+      background: #ffffff;
+      border-bottom: 1px solid #e5e7eb;
+      padding: 52px 24px 44px;
+      text-align: center;
+    }
+    .hero h1 { font-size: 34px; font-weight: 700; color: #1f2328; margin-bottom: 14px; letter-spacing: -0.5px; line-height: 1.25; }
+    .hero h1 span { color: #7c5cd8; }
+    .hero p { font-size: 16px; color: #57606a; max-width: 560px; margin: 0 auto 30px; line-height: 1.75; }
+    .capability-chips { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; max-width: 680px; margin: 0 auto; }
+    .chip {
+      display: flex; align-items: center; gap: 7px;
+      background: #f7f8fa; border: 1px solid #e5e7eb; border-radius: 20px;
+      padding: 6px 15px; font-size: 13px; color: #1f2328; font-weight: 500;
+    }
+    .chip-dot { width: 7px; height: 7px; border-radius: 50%; background: #7c5cd8; flex-shrink: 0; }
+
+    /* Stats bar */
+    .stats-bar {
+      background: #ffffff;
+      border-bottom: 1px solid #e5e7eb;
+      display: flex;
+      justify-content: center;
+      gap: 0;
+    }
+    .stat-item {
+      text-align: center;
+      padding: 16px 40px;
+      border-right: 1px solid #e5e7eb;
+    }
+    .stat-item:last-child { border-right: none; }
+    .stat-num { font-size: 22px; font-weight: 700; color: #7c5cd8; }
+    .stat-label { font-size: 12px; color: #57606a; margin-top: 2px; }
+
+    /* Main layout */
+    .main {
+      flex: 1; display: grid; grid-template-columns: 290px 1fr;
+      max-width: 1140px; margin: 32px auto; padding: 0 24px; width: 100%;
+      gap: 0;
+    }
+
+    /* Sidebar */
+    .sidebar { padding-right: 28px; }
+    .sidebar-section { margin-bottom: 28px; }
+    .sidebar-title {
+      font-size: 11px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.8px; color: #57606a; margin-bottom: 12px;
+    }
+    .suggestion-card {
+      background: #ffffff; border: 1px solid #e5e7eb; border-radius: 8px;
+      padding: 12px 14px; margin-bottom: 8px; cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .suggestion-card:hover { border-color: #7c5cd8; background: #faf7ff; }
+    .suggestion-card .s-label {
+      font-size: 10px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.6px; color: #7c5cd8; margin-bottom: 4px;
+    }
+    .suggestion-card .s-title { font-size: 13px; font-weight: 600; color: #1f2328; margin-bottom: 3px; }
+    .suggestion-card .s-desc { font-size: 12px; color: #57606a; line-height: 1.5; }
+
+    .category-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .category-tile {
+      background: #ffffff; border: 1px solid #e5e7eb; border-radius: 8px;
+      padding: 12px 10px; text-align: center; cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .category-tile:hover { border-color: #7c5cd8; background: #faf7ff; }
+    .category-tile .ct-icon { font-size: 22px; margin-bottom: 5px; }
+    .category-tile .ct-name { font-size: 12px; font-weight: 600; color: #1f2328; }
+
+    .info-box { background: #ffffff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 14px; }
+    .info-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 7px 0; border-bottom: 1px solid #f0f0f0; font-size: 13px;
+    }
+    .info-row:last-child { border-bottom: none; }
+    .info-label { color: #57606a; }
+    .info-value { font-weight: 600; color: #1f2328; }
+    .status-dot { display: inline-block; width: 7px; height: 7px; background: #22c55e; border-radius: 50%; margin-right: 5px; }
+
+    /* Chat panel */
+    .chat-panel { display: flex; flex-direction: column; }
+    .chat-header {
+      background: #ffffff; border: 1px solid #e5e7eb; border-bottom: none;
+      border-radius: 10px 10px 0 0; padding: 16px 20px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .chat-header-left { display: flex; align-items: center; gap: 12px; }
+    .avatar {
+      width: 38px; height: 38px; background: #7c5cd8; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .avatar svg { fill: #ffffff; }
+    .chat-title { font-size: 15px; font-weight: 600; color: #1f2328; }
+    .chat-subtitle { font-size: 12px; color: #57606a; margin-top: 2px; }
+    .online-pill {
+      font-size: 12px; color: #16a34a; background: #f0fdf4;
+      border: 1px solid #bbf7d0; border-radius: 12px; padding: 4px 12px; font-weight: 500;
+    }
+
+    /* watsonx agent mount point */
+    #root {
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 0 0 10px 10px;
+      min-height: 560px;
+      overflow: hidden;
+      position: relative;
+    }
+    .chat-loading {
+      position: absolute; inset: 0; display: flex;
+      flex-direction: column; align-items: center; justify-content: center;
+      gap: 14px; color: #57606a; font-size: 14px;
+    }
+    .spinner {
+      width: 38px; height: 38px;
+      border: 3px solid #e5e7eb; border-top-color: #7c5cd8;
+      border-radius: 50%; animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Footer */
+    footer {
+      text-align: center; padding: 20px 24px; font-size: 12px;
+      color: #57606a; border-top: 1px solid #e5e7eb;
+      background: #ffffff; margin-top: auto;
+    }
+
+    /* Responsive */
+    @media (max-width: 760px) {
+      .main { grid-template-columns: 1fr; padding: 0 16px; }
+      .sidebar { padding-right: 0; margin-bottom: 24px; }
+      .hero h1 { font-size: 26px; }
+      .stat-item { padding: 14px 20px; }
+      .stats-bar { flex-wrap: wrap; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <div class="logo">
+      <span style="font-size:28px; line-height:1;">🛒</span>
+      <span class="logo-text">Smart<span>Shop</span> Agent</span>
+    </div>
+    <div class="header-badge">Powered by IBM watsonx Orchestrate</div>
+  </header>
+
+  <!-- Hero -->
+  <section class="hero">
+    <h1>Your <span>Intelligent Shopping</span><br>Assistant</h1>
+    <p>Find the best deals, compare products, build shopping lists, track orders, and get personalised recommendations — all in one AI-powered conversation.</p>
+    <div class="capability-chips">
+      <div class="chip"><div class="chip-dot"></div>Product Search</div>
+      <div class="chip"><div class="chip-dot"></div>Price Comparison</div>
+      <div class="chip"><div class="chip-dot"></div>Deal Alerts</div>
+      <div class="chip"><div class="chip-dot"></div>Shopping Lists</div>
+      <div class="chip"><div class="chip-dot"></div>Order Tracking</div>
+      <div class="chip"><div class="chip-dot"></div>Personalised Picks</div>
+      <div class="chip"><div class="chip-dot"></div>Budget Planning</div>
+    </div>
+  </section>
+
+  <!-- Stats bar -->
+  <div class="stats-bar">
+    <div class="stat-item">
+      <div class="stat-num">10M+</div>
+      <div class="stat-label">Products Indexed</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">500+</div>
+      <div class="stat-label">Retailers Covered</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">Real-time</div>
+      <div class="stat-label">Price Updates</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">24 / 7</div>
+      <div class="stat-label">Agent Availability</div>
+    </div>
+  </div>
+
+  <!-- Main -->
+  <div class="main">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+
+      <div class="sidebar-section">
+        <div class="sidebar-title">Try asking…</div>
+        <div class="suggestion-card">
+          <div class="s-label">Price Compare</div>
+          <div class="s-title">Find the best laptop deal</div>
+          <div class="s-desc">"Compare prices for a MacBook Air M3 across all major retailers."</div>
+        </div>
+        <div class="suggestion-card">
+          <div class="s-label">Recommendations</div>
+          <div class="s-title">Gift ideas under $50</div>
+          <div class="s-desc">"Suggest birthday gifts for a 10-year-old who loves science."</div>
+        </div>
+        <div class="suggestion-card">
+          <div class="s-label">Shopping List</div>
+          <div class="s-title">Weekly grocery run</div>
+          <div class="s-desc">"Build me a healthy grocery list for 2 people for one week."</div>
+        </div>
+        <div class="suggestion-card">
+          <div class="s-label">Deal Hunt</div>
+          <div class="s-title">Best TV deals right now</div>
+          <div class="s-desc">"What are the top discounted 65-inch 4K TVs available today?"</div>
+        </div>
+        <div class="suggestion-card">
+          <div class="s-label">Budget</div>
+          <div class="s-title">Home office setup</div>
+          <div class="s-desc">"Help me set up a productive home office for under $800."</div>
+        </div>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-title">Browse Categories</div>
+        <div class="category-grid">
+          <div class="category-tile"><div class="ct-icon">💻</div><div class="ct-name">Electronics</div></div>
+          <div class="category-tile"><div class="ct-icon">👗</div><div class="ct-name">Fashion</div></div>
+          <div class="category-tile"><div class="ct-icon">🏠</div><div class="ct-name">Home</div></div>
+          <div class="category-tile"><div class="ct-icon">🍎</div><div class="ct-name">Groceries</div></div>
+          <div class="category-tile"><div class="ct-icon">🎮</div><div class="ct-name">Gaming</div></div>
+          <div class="category-tile"><div class="ct-icon">💪</div><div class="ct-name">Sports</div></div>
+        </div>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-title">Agent Info</div>
+        <div class="info-box">
+          <div class="info-row">
+            <span class="info-label">Status</span>
+            <span class="info-value"><span class="status-dot"></span>Online</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Platform</span>
+            <span class="info-value">IBM Cloud</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Region</span>
+            <span class="info-value">AU-SYD</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Model</span>
+            <span class="info-value">watsonx AI</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Response</span>
+            <span class="info-value">Real-time</span>
+          </div>
+        </div>
+      </div>
+
+    </aside>
+
+    <!-- Chat Panel -->
+    <div class="chat-panel">
+      <div class="chat-header">
+        <div class="chat-header-left">
+          <div class="avatar">
+            <svg width="20" height="20" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+              <path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zm10 0c-1.1 0-1.99.9-1.99 2S15.9 22 17 22s2-.9 2-2-.9-2-2-2zm-8.9-5h7.45c.75 0 1.41-.41 1.75-1.03L21 4H5.21l-.94-2H1v2h2l3.6 7.59L5.25 14c-.16.28-.25.61-.25.96C5 16.1 5.9 17 7 17h12v-2H7.42c-.13 0-.25-.11-.25-.25l.03-.12.9-1.63z"/>
+            </svg>
+          </div>
+          <div>
+            <div class="chat-title">Intelligent Shopping Agent</div>
+            <div class="chat-subtitle">Deals, comparisons &amp; personalised picks — just ask</div>
+          </div>
+        </div>
+        <div class="online-pill">&#9679; Live</div>
+      </div>
+
+      <!-- IBM watsonx Orchestrate mounts the chat widget into this div -->
+      <div id="root">
+        <div class="chat-loading">
+          <div class="spinner"></div>
+          <span>Loading Shopping Agent…</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <p style="border-top:1px solid #e5e7eb; padding-top:14px; color:#57606a; font-size:12px;">
+      Made with IBM Bob &nbsp;&middot;&nbsp; Powered by IBM watsonx Orchestrate
+    </p>
+  </footer>
+
+  <!-- IBM watsonx Orchestrate Embedded Agent Script -->
+  <script>
+    window.wxOConfiguration = {
+      orchestrationID: "7344764ed5f54a79a4c5fe8032b92f07_97b264bd-7201-4309-83f5-4fcc502a35c7",
+      hostURL: "https://au-syd.watson-orchestrate.cloud.ibm.com",
+      rootElementID: "root",
+      deploymentPlatform: "ibmcloud",
+      crn: "crn:v1:bluemix:public:watsonx-orchestrate:au-syd:a/7344764ed5f54a79a4c5fe8032b92f07:97b264bd-7201-4309-83f5-4fcc502a35c7::",
+      chatOptions: {
+        agentId: "00584e92-8a8f-4b3d-b706-1323cf12b3cf"
+      }
+    };
+    setTimeout(function () {
+      var script = document.createElement('script');
+      script.src = window.wxOConfiguration.hostURL + '/wxochat/wxoLoader.js?embed=true';
+      script.addEventListener('load', function () {
+        wxoLoader.init();
+      });
+      document.head.appendChild(script);
+    }, 0);
+  </script>
+
+</body>
+</html>
